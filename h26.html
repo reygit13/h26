@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Birthday Countdown Checker</title>
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #ffecd2, #fcb69f, #ffd6e7, #ffecd2);
+            background-size: 300% 300%;
+            animation: gradientShift 8s ease infinite;
+            color: #3b2f2f;
+            text-align: center;
+            padding: 30px 1rem 2rem;
+        }
+
+        @keyframes gradientShift {
+            0% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        .balloons-row {
+            display: flex;
+            gap: 1.2rem;
+            justify-content: center;
+            margin-bottom: 1rem;
+        }
+
+        .balloon {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .balloon-body {
+            width: 42px;
+            height: 52px;
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            box-shadow: inset -5px -7px 0 rgba(0, 0, 0, 0.12);
+        }
+
+        .balloon-string {
+            width: 1px;
+            height: 26px;
+            background: rgba(0, 0, 0, 0.25);
+            margin-top: 3px;
+        }
+
+        .birthday-card {
+            width: 520px;
+            max-width: 96vw;
+            background-color: white;
+            border: 4px solid #ff6f91;
+            border-radius: 20px;
+            margin: 0 auto;
+            padding: 25px;
+            box-shadow: 0 0 20px #ff8fab;
+            text-align: center;
+        }
+
+        .cake-emoji {
+            font-size: 60px;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        h1 {
+            color: #ff477e;
+            font-size: 34px;
+            margin-bottom: 6px;
+        }
+
+        .subtitle {
+            font-size: 16px;
+            margin-bottom: 16px;
+        }
+
+        .input-group {
+            margin-bottom: 12px;
+            text-align: left;
+        }
+
+        .input-label {
+            display: block;
+            font-weight: 700;
+            font-size: 15px;
+            margin-bottom: 5px;
+        }
+
+        .name-input,
+        .date-select {
+            width: 100%;
+            padding: 10px 14px;
+            border: 2px solid #ff6f91;
+            border-radius: 10px;
+            font-family: Arial, sans-serif;
+            font-size: 1rem;
+            color: #3b2f2f;
+            background: #fff0f5;
+            outline: none;
+        }
+
+        .name-input:focus,
+        .date-select:focus {
+            border-color: #ff477e;
+            box-shadow: 0 0 0 3px rgba(255, 71, 126, 0.15);
+            background: #fff;
+        }
+
+        .name-input::placeholder {
+            color: #cba;
+        }
+
+        .selects-row {
+            display: flex;
+            gap: 0.6rem;
+        }
+
+        .selects-row .date-select {
+            width: 50%;
+        }
+
+
+        button {
+            background-color: #ff477e;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            padding: 12px 28px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 10px 0 4px;
+            font-family: Arial, sans-serif;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        button:hover {
+            background-color: #d6336c;
+        }
+
+        button:active {
+            transform: scale(0.97);
+        }
+
+        button:disabled {
+            background-color: #ffb3c9;
+            cursor: not-allowed;
+        }
+
+        #daysBox {
+            font-size: 72px;
+            font-weight: bold;
+            color: #7209b7;
+            line-height: 1;
+            margin: 12px 0 4px;
+        }
+
+        #daysLabel {
+            font-size: 22px;
+            font-weight: bold;
+            color: #ff477e;
+        }
+
+        #resultMessage {
+            font-size: 16px;
+            margin: 6px 0 12px;
+        }
+
+        .info-box {
+            background-color: #fff0f5;
+            border: 2px dashed #ff6f91;
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 14px;
+            text-align: left;
+        }
+
+        .info-box h2 {
+            font-size: 18px;
+            color: #ff477e;
+            margin-bottom: 10px;
+        }
+
+        .info-row {
+            display: flex;
+            gap: 8px;
+            font-size: 15px;
+            margin-bottom: 5px;
+            flex-wrap: wrap;
+        }
+
+        .info-key {
+            font-weight: 800;
+            color: #7209b7;
+            min-width: 82px;
+        }
+
+        .info-val {
+            font-weight: 600;
+        }
+
+        .countdown-box {
+            background-color: #f0f8ff;
+            border-color: #4d96ff;
+        }
+
+        .countdown-box h2 {
+            color: #3a7bd5;
+        }
+
+        .countdown-line {
+            font-size: 14px;
+            font-weight: 700;
+            font-family: 'Courier New', monospace;
+            line-height: 1.8;
+        }
+
+
+        .decoration-row {
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+            margin-top: 16px;
+            font-size: 1.3rem;
+        }
+
+        /* Confetti */
+        .confetti-piece {
+            position: fixed;
+            top: -20px;
+            border-radius: 3px;
+            animation: fall linear forwards;
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateY(110vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        footer {
+            margin-top: 1.2rem;
+            font-size: 14px;
+            opacity: 0.7;
+        }
+    </style>
+</head>
+
+<body>
+<h1 style="text-align: center;">🎉 Birthday Countdown Checker 🎉</h1><br>
+<h2 style="text-align: center;">Uses repl.it and external GitHub repository from previous classes</h2>
+
+    <div class="balloons-row">
+        <div class="balloon">
+            <div class="balloon-body" style="background:#ff6b6b"></div>
+            <div class="balloon-string"></div>
+        </div>
+        <div class="balloon">
+            <div class="balloon-body" style="background:#ffd93d"></div>
+            <div class="balloon-string"></div>
+        </div>
+        <div class="balloon">
+            <div class="balloon-body" style="background:#6bcb77"></div>
+            <div class="balloon-string"></div>
+        </div>
+        <div class="balloon">
+            <div class="balloon-body" style="background:#4d96ff"></div>
+            <div class="balloon-string"></div>
+        </div>
+        <div class="balloon">
+            <div class="balloon-body" style="background:#ff922b"></div>
+            <div class="balloon-string"></div>
+        </div>
+        <div class="balloon">
+            <div class="balloon-body" style="background:#cc5de8"></div>
+            <div class="balloon-string"></div>
+        </div>
+    </div>
+    <div class="birthday-card">
+        <div class="cake-emoji">🎂</div>
+        <h1>Birthday Countdown</h1>
+        <p class="subtitle">How many days until your special day?</p>
+        <div class="input-group">
+            <label class="input-label">Your name (optional)</label>
+            <input type="text" class="name-input" id="nameInput" placeholder="e.g. Aarav" maxlength="40">
+        </div>
+        <div class="input-group">
+            <label class="input-label">Enter your birthday</label>
+            <div class="selects-row">
+                <select class="date-select" id="monthSelect" onchange="populateDays()">
+                    <option value="0" disabled selected>Month</option>
+                    <option value="1">January</option>
+                    <option value="2">February</option>
+                    <option value="3">March</option>
+                    <option value="4">April</option>
+                    <option value="5">May</option>
+                    <option value="6">June</option>
+                    <option value="7">July</option>
+                    <option value="8">August</option>
+                    <option value="9">September</option>
+                    <option value="10">October</option>
+                    <option value="11">November</option>
+                    <option value="12">December</option>
+                </select>
+                <select class="date-select" id="daySelect" disabled>
+                    <option value="0" disabled selected>Day</option>
+                </select>
+            </div>
+        </div>
+        <button id="checkBtn" onclick="checkBirthday()" disabled>Check Birthday Countdown</button>
+        <div id="daysBox" style="display:none">?</div>
+        <div id="daysLabel" style="display:none">days to go!</div>
+        <p id="resultMessage"></p>
+        <div class="info-box" id="resultBox" style="display:none">
+            <h2>🎂 Birthday Result</h2>
+            <p id="result"></p>
+        </div>
+        <div class="info-box countdown-box" id="countdownBox" style="display:none">
+            <h2>🚀 Countdown Review</h2>
+            <p id="countdown"></p>
+        </div>
+        <div class="decoration-row">🎈 🎀 🎁 🎈 🎀 🎁 🎈</div>
+    </div>
+    <footer>Made with love &amp; JavaScript 💛</footer>
+    <script>
+        function populateDays() {
+            const monthSelect = document.getElementById("monthSelect");
+            const daySelect = document.getElementById("daySelect");
+            const checkBtn = document.getElementById("checkBtn");
+            const month = parseInt(monthSelect.value);
+            const daysInMonth = new Date(2024, month, 0).getDate();
+            daySelect.innerHTML = '<option value="0" disabled selected>Day</option>';
+            for (let d = 1; d <= daysInMonth; d++) {
+                const opt = document.createElement("option");
+                opt.value = d;
+                opt.textContent = d;
+                daySelect.appendChild(opt);
+            }
+            daySelect.disabled = false;
+            daySelect.value = "0";
+            checkBtn.disabled = true;
+            daySelect.onchange = function () {
+                checkBtn.disabled = (parseInt(daySelect.value) === 0);
+            };
+        }
+        function checkBirthday() {
+            const name = document.getElementById("nameInput").value.trim() || "You";
+            const month = parseInt(document.getElementById("monthSelect").value);
+            const day = parseInt(document.getElementById("daySelect").value);
+            const today = new Date();
+            const todayMidnight = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+            const thisYear = new Date(today.getFullYear(), month - 1, day);
+            const nextYear = new Date(today.getFullYear() + 1, month - 1, day);
+            const diffThis = Math.round((thisYear - todayMidnight) / (1000 * 60 * 60 * 24));
+            const diffNext = Math.round((nextYear - todayMidnight) / (1000 * 60 * 60 * 24));
+            const daysLeft = diffThis >= 0 ? diffThis : diffNext;
+            const birthdayDate = diffThis >= 0 ? thisYear : nextYear;
+            let message = "";
+            if (daysLeft === 0) message = "Happy Birthday, " + name + "! Today is your special day! 🎂";
+            else if (daysLeft <= 7) message = "Your birthday is almost here, " + name + "!";
+            else if (daysLeft <= 30) message = "Just around the corner, " + name + "! Your birthday is coming soon.";
+            else message = "Keep counting, " + name + "! Your birthday is coming soon.";
+
+            const daysBox = document.getElementById("daysBox");
+            const daysLabel = document.getElementById("daysLabel");
+            daysBox.style.display = "block";
+            daysLabel.style.display = "block";
+            if (daysLeft === 0) {
+                daysBox.innerHTML = "🎉🥳🎊";
+                daysBox.style.fontSize = "48px";
+                daysLabel.style.display = "none";
+                launchConfetti();
+            } else {
+                daysBox.innerHTML = daysLeft;
+                daysBox.style.fontSize = "72px";
+                daysLabel.style.display = "block";
+            }
+            document.getElementById("resultMessage").textContent = message;
+
+            let finalMessage =
+                '<div class="info-row"><span class="info-key">Name</span><span class="info-val">' + name + '</span></div>' +
+                '<div class="info-row"><span class="info-key">Today</span><span class="info-val">' + today.toDateString() + '</span></div>' +
+                '<div class="info-row"><span class="info-key">Birthday</span><span class="info-val">' + birthdayDate.toDateString() + '</span></div>' +
+                '<div class="info-row"><span class="info-key">Message</span><span class="info-val">' + message + '</span></div>';
+            document.getElementById("result").innerHTML = finalMessage;
+            document.getElementById("resultBox").style.display = "block";
+
+            let countdownText = "";
+            let i = 1;
+            while (i <= 5) {
+                if (daysLeft === 0) {
+                    countdownText += '<p class="countdown-line">Countdown check ' + i + ': IT\'S BIRTHDAY TIME — CELEBRATE! 🎉</p>';
+                } else if (daysLeft <= 7) {
+                    countdownText += '<p class="countdown-line">Countdown check ' + i + ': Almost there — birthday excitement at ' + Math.round((i / 5) * 100) + '%! 🎈</p>';
+                } else {
+                    countdownText += '<p class="countdown-line">Countdown check ' + i + ': Birthday excitement loading... ' + '█'.repeat(i) + '░'.repeat(5 - i) + '</p>';
+                }
+                i++;
+            }
+            document.getElementById("countdown").innerHTML = countdownText;
+            document.getElementById("countdownBox").style.display = "block";
+        }
+        function launchConfetti() {
+            const colors = ["#ff6b6b", "#ffd93d", "#6bcb77", "#4d96ff", "#ff922b", "#cc5de8", "#f06595"];
+            for (let i = 0; i < 40; i++) {
+                const el = document.createElement("div");
+                el.className = "confetti-piece";
+                const size = (8 + Math.random() * 10) + "px";
+                el.style.left = (Math.random() * 100) + "%";
+                el.style.width = size;
+                el.style.height = size;
+                el.style.backgroundColor = colors[i % colors.length];
+                el.style.animationDelay = (Math.random() * 2) + "s";
+                el.style.animationDuration = (2.5 + Math.random() * 2) + "s";
+                el.style.transform = "rotate(" + (Math.random() * 360) + "deg)";
+                document.body.appendChild(el);
+                setTimeout(() => el.remove(), 5000);
+            }
+        }
+    </script>
+</body>
+</html>
